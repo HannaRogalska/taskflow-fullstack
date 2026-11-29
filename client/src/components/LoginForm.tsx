@@ -27,6 +27,9 @@ const LoginForm = ({
     >
       <input
         type="text"
+        name="username"
+        autoComplete="username"
+        aria-label="Username"
         placeholder="Enter your username"
         value={username}
         disabled={loading}
