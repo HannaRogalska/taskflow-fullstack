@@ -12,6 +12,8 @@ type SearchFormProps = {
 const SearchForm = ({ title, onChangeTitle, onSubmit, onClear, loading }: SearchFormProps) => {
   return (
     <form
+      role="search"
+      aria-label="Task search"
       onSubmit={(e) => {
         if (!title.trim() || loading) {
           e.preventDefault();
@@ -22,7 +24,8 @@ const SearchForm = ({ title, onChangeTitle, onSubmit, onClear, loading }: Search
       className="searchConntent"
     >
       <input
-        type="text"
+        type="search"
+        aria-label="Search tasks by title"
         placeholder="Search"
         value={title}
         onChange={(e) => onChangeTitle(e.target.value)}
