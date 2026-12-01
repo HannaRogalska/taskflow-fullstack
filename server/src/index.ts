@@ -29,6 +29,9 @@ app.get("/users/:id/tasks", getTaskPagination);
 app.get("/api/users/:id/tasks/search", getUserTasksByFilter);
 app.get("/api/tasks/stats/active-users", statisticActiveTask);
 app.get("/tasks/from-active-users", getTasksFromActiveUsers);
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
 app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
