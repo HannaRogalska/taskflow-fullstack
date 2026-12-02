@@ -1,6 +1,6 @@
 import { z } from "zod";
 export const taskIdSchema = z.object({
-  id: z.coerce.number().int().positive(),
+  id: z.coerce.number().int().positive().max(2147483647),
 });
 
 export const createTaskSchema = z.object({
