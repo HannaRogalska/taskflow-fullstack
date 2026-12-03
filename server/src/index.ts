@@ -11,6 +11,7 @@ import {
   getUserTasksByFilter,
   statisticActiveTask,
   getTasksFromActiveUsers,
+  completeUserTasks,
 } from "./controllers/task-controller.js";
 import { loginUser } from "./controllers/user-controller.js";
 
@@ -23,6 +24,7 @@ app.use(express.json());
 app.delete("/api/tasks/:id", deleteTask);
 app.post("/api/users/:id/tasks/", createTask);
 app.patch("/api/tasks/:id", updateTask);
+app.patch("/api/users/:id/tasks/complete", completeUserTasks);
 app.get("/api/users/:id/tasks", getUserTasks);
 app.post("/api/users/login", loginUser);
 app.get("/users/:id/tasks", getTaskPagination);

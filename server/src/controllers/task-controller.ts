@@ -60,6 +60,30 @@ export const updateTask = async (req: Request, res: Response) => {
   }
   res.json(result);
 };
+
+export const completeUserTasks = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const updatedTasks = await db
+    .update(tasksTable)
+    .set({ completed: true })
+    .where(
+      and(eq(tasksTable.userId, id), eq(tasksTable.completed, false)),
+    )
+    .returning({ id: tasksTable.id });
+
+  res.json({ updatedCount: updatedTasks.length });
+};
+
 export const getTaskPagination = async (req: Request, res: Response) => {
   const { page } = paginationSchema.parse(req.query);
   const { id } = taskIdSchema.parse(req.params);
