@@ -16,6 +16,7 @@ import getStatistic from "./api/get-statistic";
 import Statistics from "./components/Statistics";
 import getTasksOfUsersWithPendingTasks from "./api/get-tasks-of-users-with-pending-tasks";
 import TasksOfActiveUsers from "./components/TasksOfActiveUsers";
+import { completeUserTasks } from "./api/complete-user-tasks";
 
 function App() {
   const [newTask, setNewTask] = useState("");
@@ -60,6 +61,36 @@ function App() {
     setUserId(null);
     setSearch("");
     setFilter(undefined);
+  };
+
+  const handleCompleteAll = async () => {
+    if (userId === null || loading) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      await completeUserTasks(userId);
+    } catch {
+      setError("Failed to complete tasks. Please try again.");
+      setLoading(false);
+      return;
+    }
+
+    setTasks((prev) =>
+      filter === "false" ? [] : prev.map((task) => ({ ...task, completed: true })),
+    );
+    try {
+      const [stats, activeUsersTasks] = await Promise.all([
+        getStatistic(),
+        getTasksOfUsersWithPendingTasks(),
+      ]);
+      setStatistics(stats);
+      setTasksOfActiveUsers(activeUsersTasks);
+    } catch {
+      setError("Tasks completed, but statistics could not be refreshed.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDeleteTask = async (id: number) => {
@@ -198,6 +229,9 @@ function App() {
 
       {userId !== null && (
         <div>
+          <button type="button" onClick={handleCompleteAll} disabled={loading}>
+            Complete all tasks
+          </button>
           <TaskFilters
             filter={filter}
             onFilterChange={handleChangeFilter}
