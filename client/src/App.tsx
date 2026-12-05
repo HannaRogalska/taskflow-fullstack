@@ -103,11 +103,13 @@ function App() {
     }
   };
   const addNewTask = async () => {
+    if (userId === null) {
+      throw new Error("Log in before adding a task");
+    }
     const newTitle = newTask.trim();
     if (!newTitle) return;
-    const { id } = await getUser(username);
 
-    const createdTask = await addTask(newTitle, id);
+    const createdTask = await addTask(newTitle, userId);
     setTasks((prev) => [...prev, createdTask]);
     setNewTask("");
   };
