@@ -23,6 +23,7 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [completionMessage, setCompletionMessage] = useState<string | null>(null);
   const [username, setUsername] = useState("");
   const [userId, setUserId] = useState<number | null>(null);
   const [statistics, setStatistics] = useState<ActiveUserStats[]>([]);
@@ -54,6 +55,7 @@ function App() {
   }, []);
 
   const handleLogout = () => {
+    setCompletionMessage(null);
     setUsername("");
     setTasks([]);
     setNewTask("");
@@ -66,10 +68,16 @@ function App() {
   const handleCompleteAll = async () => {
     if (userId === null || loading) return;
 
+    setCompletionMessage(null);
     setLoading(true);
     setError(null);
     try {
-      await completeUserTasks(userId);
+      const { updatedCount } = await completeUserTasks(userId);
+      setCompletionMessage(
+        updatedCount === 0
+          ? "No active tasks to complete."
+          : `Completed ${updatedCount} ${updatedCount === 1 ? "task" : "tasks"}.`,
+      );
     } catch {
       setError("Failed to complete tasks. Please try again.");
       setLoading(false);
@@ -115,6 +123,7 @@ function App() {
   };
   const getMyTasks: SubmitEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
+    setCompletionMessage(null);
     setLoading(true);
     setTasks([]);
     setError(null);
@@ -234,6 +243,7 @@ function App() {
           <button type="button" onClick={handleCompleteAll} disabled={loading}>
             Complete all tasks
           </button>
+          {completionMessage && <p role="status">{completionMessage}</p>}
           <TaskFilters
             filter={filter}
             onFilterChange={handleChangeFilter}
