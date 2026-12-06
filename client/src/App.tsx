@@ -249,6 +249,9 @@ function App() {
             onFilterChange={handleChangeFilter}
             onSubmit={getMyTasks}
           />
+          {!loading && !error && tasks.length === 0 && (
+            <p role="status">No tasks to display.</p>
+          )}
           <ul>
             {tasks.map((task) => (
               <TaskItem
