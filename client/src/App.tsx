@@ -148,7 +148,11 @@ function App() {
       const updatedTask = await patchTask(id, !task.completed);
 
       setTasks((tasks) =>
-        tasks.map((task) => (task.id === id ? updatedTask : task)),
+        tasks
+          .map((task) => (task.id === id ? updatedTask : task))
+          .filter(
+            (task) => filter === undefined || task.completed === (filter === "true"),
+          ),
       );
     } catch {
       setError("Failed to update task status. Please try again.");
