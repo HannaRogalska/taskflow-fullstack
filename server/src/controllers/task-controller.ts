@@ -11,6 +11,22 @@ import {
   taskSearchSchema,
 } from "../validators/task-validator.js";
 
+export const getTaskById = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const [task] = await db
+    .select()
+    .from(tasksTable)
+    .where(eq(tasksTable.id, id))
+    .limit(1);
+
+  if (!task) {
+    res.status(404).json({ message: "Task not found" });
+    return;
+  }
+
+  res.json(task);
+};
+
 export const deleteTask = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
   const [deletedTask] = await db

@@ -4,6 +4,7 @@ import cors from "cors";
 import { errorHandler } from "./middleware/error-handler.js";
 import {
   getUserTasks,
+  getTaskById,
   deleteTask,
   createTask,
   updateTask,
@@ -22,6 +23,7 @@ app.use(cors());
 app.use(express.json());
 
 app.delete("/api/tasks/:id", deleteTask);
+app.get("/api/tasks/:id", getTaskById);
 app.post("/api/users/:id/tasks/", createTask);
 app.patch("/api/tasks/:id", updateTask);
 app.patch("/api/users/:id/tasks/complete", completeUserTasks);
