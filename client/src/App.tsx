@@ -118,7 +118,9 @@ function App() {
     if (!newTitle) return;
 
     const createdTask = await addTask(newTitle, userId);
-    setTasks((prev) => [...prev, createdTask]);
+    if (filter === undefined || createdTask.completed === (filter === "true")) {
+      setTasks((prev) => [...prev, createdTask]);
+    }
     setNewTask("");
   };
   const getMyTasks: SubmitEventHandler<HTMLFormElement> = async (e) => {
