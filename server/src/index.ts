@@ -5,6 +5,7 @@ import { errorHandler } from "./middleware/error-handler.js";
 import {
   getUserTasks,
   getTaskById,
+  renameTask,
   deleteTask,
   createTask,
   updateTask,
@@ -26,6 +27,7 @@ app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);
 app.post("/api/users/:id/tasks/", createTask);
 app.patch("/api/tasks/:id", updateTask);
+app.patch("/api/tasks/:id/title", renameTask);
 app.patch("/api/users/:id/tasks/complete", completeUserTasks);
 app.get("/api/users/:id/tasks", getUserTasks);
 app.post("/api/users/login", loginUser);

@@ -27,6 +27,23 @@ export const getTaskById = async (req: Request, res: Response) => {
   res.json(task);
 };
 
+export const renameTask = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const { title } = createTaskSchema.parse(req.body);
+  const [task] = await db
+    .update(tasksTable)
+    .set({ title })
+    .where(eq(tasksTable.id, id))
+    .returning();
+
+  if (!task) {
+    res.status(404).json({ message: "Task not found" });
+    return;
+  }
+
+  res.json(task);
+};
+
 export const deleteTask = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
   const [deletedTask] = await db
