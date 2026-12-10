@@ -6,6 +6,7 @@ import {
   getUserTasks,
   getTaskById,
   renameTask,
+  duplicateTask,
   deleteTask,
   createTask,
   updateTask,
@@ -26,6 +27,7 @@ app.use(express.json());
 app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);
 app.post("/api/users/:id/tasks/", createTask);
+app.post("/api/tasks/:id/duplicate", duplicateTask);
 app.patch("/api/tasks/:id", updateTask);
 app.patch("/api/tasks/:id/title", renameTask);
 app.patch("/api/users/:id/tasks/complete", completeUserTasks);

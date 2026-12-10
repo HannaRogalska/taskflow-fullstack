@@ -27,6 +27,31 @@ export const getTaskById = async (req: Request, res: Response) => {
   res.json(task);
 };
 
+export const duplicateTask = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const [sourceTask] = await db
+    .select()
+    .from(tasksTable)
+    .where(eq(tasksTable.id, id))
+    .limit(1);
+
+  if (!sourceTask) {
+    res.status(404).json({ message: "Task not found" });
+    return;
+  }
+
+  const [copy] = await db
+    .insert(tasksTable)
+    .values({
+      title: sourceTask.title,
+      userId: sourceTask.userId,
+      completed: false,
+    })
+    .returning();
+
+  res.status(201).json(copy);
+};
+
 export const renameTask = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
   const { title } = createTaskSchema.parse(req.body);
