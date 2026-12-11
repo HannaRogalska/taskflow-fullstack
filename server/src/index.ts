@@ -4,6 +4,7 @@ import cors from "cors";
 import { errorHandler } from "./middleware/error-handler.js";
 import {
   getUserTasks,
+  getUserTaskStats,
   getTaskById,
   renameTask,
   duplicateTask,
@@ -32,6 +33,7 @@ app.patch("/api/tasks/:id", updateTask);
 app.patch("/api/tasks/:id/title", renameTask);
 app.patch("/api/users/:id/tasks/complete", completeUserTasks);
 app.get("/api/users/:id/tasks", getUserTasks);
+app.get("/api/users/:id/tasks/stats", getUserTaskStats);
 app.post("/api/users/login", loginUser);
 app.get("/users/:id/tasks", getTaskPagination);
 app.get("/api/users/:id/tasks/search", getUserTasksByFilter);

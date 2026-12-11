@@ -11,6 +11,30 @@ import {
   taskSearchSchema,
 } from "../validators/task-validator.js";
 
+export const getUserTaskStats = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const counts = await db
+    .select({ completed: tasksTable.completed, total: count() })
+    .from(tasksTable)
+    .where(eq(tasksTable.userId, id))
+    .groupBy(tasksTable.completed);
+
+  const active = counts.find((row) => !row.completed)?.total ?? 0;
+  const completed = counts.find((row) => row.completed)?.total ?? 0;
+
+  res.json({ total: active + completed, active, completed });
+};
+
 export const getTaskById = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
   const [task] = await db
