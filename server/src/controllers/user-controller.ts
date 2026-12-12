@@ -1,8 +1,24 @@
 import type { Request, Response } from "express";
 import { db } from "../db/index.js";
-import { users as userTable } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { users as userTable, tasks as tasksTable } from "../db/schema.js";
+import { eq, asc, notExists } from "drizzle-orm";
 import { loginUserSchema } from "../validators/user-validator.js";
+
+export const getUsersWithoutTasks = async (req: Request, res: Response) => {
+  const userTasks = db
+    .select({ id: tasksTable.id })
+    .from(tasksTable)
+    .where(eq(tasksTable.userId, userTable.id));
+
+  const users = await db
+    .select()
+    .from(userTable)
+    .where(notExists(userTasks))
+    .orderBy(asc(userTable.id));
+
+  res.json(users);
+};
+
 export const loginUser = async (req: Request, res: Response) => {
   const { userName } = loginUserSchema.parse(req.body);
   const [getUser] = await db

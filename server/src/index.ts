@@ -17,13 +17,14 @@ import {
   getTasksFromActiveUsers,
   completeUserTasks,
 } from "./controllers/task-controller.js";
-import { loginUser } from "./controllers/user-controller.js";
+import { loginUser, getUsersWithoutTasks } from "./controllers/user-controller.js";
 
 const app: Express = express();
 const PORT = 3000;
 
 app.use(cors());
 app.use(express.json());
+app.get("/api/users/without-tasks", getUsersWithoutTasks);
 
 app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);
