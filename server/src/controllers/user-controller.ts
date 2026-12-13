@@ -1,8 +1,23 @@
 import type { Request, Response } from "express";
 import { db } from "../db/index.js";
 import { users as userTable, tasks as tasksTable } from "../db/schema.js";
-import { eq, asc, notExists } from "drizzle-orm";
+import { eq, asc, notExists, count } from "drizzle-orm";
 import { loginUserSchema } from "../validators/user-validator.js";
+
+export const getUsersTaskCounts = async (req: Request, res: Response) => {
+  const users = await db
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      taskCount: count(tasksTable.id),
+    })
+    .from(userTable)
+    .leftJoin(tasksTable, eq(tasksTable.userId, userTable.id))
+    .groupBy(userTable.id)
+    .orderBy(asc(userTable.id));
+
+  res.json(users);
+};
 
 export const getUsersWithoutTasks = async (req: Request, res: Response) => {
   const userTasks = db
