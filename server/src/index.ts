@@ -21,6 +21,7 @@ import {
   loginUser,
   getUsersWithoutTasks,
   getUsersTaskCounts,
+  getUsersWithAllTasksCompleted,
 } from "./controllers/user-controller.js";
 
 const app: Express = express();
@@ -30,6 +31,7 @@ app.use(cors());
 app.use(express.json());
 app.get("/api/users/without-tasks", getUsersWithoutTasks);
 app.get("/api/users/task-counts", getUsersTaskCounts);
+app.get("/api/users/all-tasks-completed", getUsersWithAllTasksCompleted);
 
 app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);

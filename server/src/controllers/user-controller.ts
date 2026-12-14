@@ -1,8 +1,29 @@
 import type { Request, Response } from "express";
 import { db } from "../db/index.js";
 import { users as userTable, tasks as tasksTable } from "../db/schema.js";
-import { eq, asc, notExists, count } from "drizzle-orm";
+import { eq, asc, notExists, exists, and, count } from "drizzle-orm";
 import { loginUserSchema } from "../validators/user-validator.js";
+
+export const getUsersWithAllTasksCompleted = async (req: Request, res: Response) => {
+  const userTasks = db
+    .select({ id: tasksTable.id })
+    .from(tasksTable)
+    .where(eq(tasksTable.userId, userTable.id));
+  const activeTasks = db
+    .select({ id: tasksTable.id })
+    .from(tasksTable)
+    .where(
+      and(eq(tasksTable.userId, userTable.id), eq(tasksTable.completed, false)),
+    );
+
+  const users = await db
+    .select()
+    .from(userTable)
+    .where(and(exists(userTasks), notExists(activeTasks)))
+    .orderBy(asc(userTable.id));
+
+  res.json(users);
+};
 
 export const getUsersTaskCounts = async (req: Request, res: Response) => {
   const users = await db
