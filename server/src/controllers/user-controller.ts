@@ -1,8 +1,21 @@
 import type { Request, Response } from "express";
 import { db } from "../db/index.js";
 import { users as userTable, tasks as tasksTable } from "../db/schema.js";
-import { eq, asc, notExists, exists, and, count } from "drizzle-orm";
-import { loginUserSchema } from "../validators/user-validator.js";
+import { eq, asc, notExists, exists, and, count, ilike } from "drizzle-orm";
+import { loginUserSchema, userSearchSchema } from "../validators/user-validator.js";
+
+export const searchUsers = async (req: Request, res: Response) => {
+  const { search } = userSearchSchema.parse(req.query);
+  const escapedSearch = search.replace(/[\\%_]/g, "\\$&");
+  const users = await db
+    .select({ id: userTable.id, name: userTable.name })
+    .from(userTable)
+    .where(ilike(userTable.name, `%${escapedSearch}%`))
+    .orderBy(asc(userTable.id))
+    .limit(50);
+
+  res.json(users);
+};
 
 export const getUsersWithAllTasksCompleted = async (req: Request, res: Response) => {
   const userTasks = db
