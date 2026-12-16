@@ -19,3 +19,7 @@ export const taskFilterSchema = z.object({
 export const taskSearchSchema = z.object({
   search: z.string().trim().min(1),
 });
+
+export const recentTasksSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).default(5),
+});

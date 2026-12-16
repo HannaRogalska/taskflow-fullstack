@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { db } from "../db/index.js";
 import { tasks as tasksTable, users as usersTable } from "../db/schema.js";
-import { eq, asc, and, ilike, count, gt, inArray } from "drizzle-orm";
+import { eq, asc, desc, and, ilike, count, gt, inArray } from "drizzle-orm";
 import {
   taskIdSchema,
   createTaskSchema,
@@ -9,7 +9,31 @@ import {
   paginationSchema,
   taskFilterSchema,
   taskSearchSchema,
+  recentTasksSchema,
 } from "../validators/task-validator.js";
+
+export const getRecentUserTasks = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const { limit } = recentTasksSchema.parse(req.query);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const tasks = await db
+    .select()
+    .from(tasksTable)
+    .where(eq(tasksTable.userId, id))
+    .orderBy(desc(tasksTable.id))
+    .limit(limit);
+
+  res.json(tasks);
+};
 
 export const getUserTaskStats = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
