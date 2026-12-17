@@ -1,8 +1,29 @@
 import type { Request, Response } from "express";
 import { db } from "../db/index.js";
 import { users as userTable, tasks as tasksTable } from "../db/schema.js";
-import { eq, asc, notExists, exists, and, count, ilike } from "drizzle-orm";
-import { loginUserSchema, userSearchSchema } from "../validators/user-validator.js";
+import { eq, asc, notExists, exists, and, count, ilike, gte } from "drizzle-orm";
+import {
+  loginUserSchema,
+  userSearchSchema,
+  minimumTasksSchema,
+} from "../validators/user-validator.js";
+
+export const getUsersWithMinimumTasks = async (req: Request, res: Response) => {
+  const { minTasks } = minimumTasksSchema.parse(req.query);
+  const users = await db
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      taskCount: count(tasksTable.id),
+    })
+    .from(userTable)
+    .innerJoin(tasksTable, eq(tasksTable.userId, userTable.id))
+    .groupBy(userTable.id)
+    .having(gte(count(tasksTable.id), minTasks))
+    .orderBy(asc(userTable.id));
+
+  res.json(users);
+};
 
 export const searchUsers = async (req: Request, res: Response) => {
   const { search } = userSearchSchema.parse(req.query);
