@@ -6,6 +6,9 @@ export const taskIdSchema = z.object({
 export const createTaskSchema = z.object({
   title: z.string().trim().min(3),
 });
+export const createTasksBatchSchema = z.object({
+  tasks: z.array(createTaskSchema).min(1).max(20),
+});
 export const updateTaskSchema = z.object({
   completed: z.boolean(),
 });

@@ -5,12 +5,34 @@ import { eq, asc, desc, and, ilike, count, gt, inArray } from "drizzle-orm";
 import {
   taskIdSchema,
   createTaskSchema,
+  createTasksBatchSchema,
   updateTaskSchema,
   paginationSchema,
   taskFilterSchema,
   taskSearchSchema,
   recentTasksSchema,
 } from "../validators/task-validator.js";
+
+export const createTasksBatch = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const { tasks } = createTasksBatchSchema.parse(req.body);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const createdTasks = await db
+    .insert(tasksTable)
+    .values(tasks.map(({ title }) => ({ title, userId: id })))
+    .returning();
+
+  res.status(201).json(createdTasks);
+};
 
 export const getRecentUserTasks = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
