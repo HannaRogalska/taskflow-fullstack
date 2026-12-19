@@ -11,7 +11,33 @@ import {
   taskFilterSchema,
   taskSearchSchema,
   recentTasksSchema,
+  taskCursorSchema,
 } from "../validators/task-validator.js";
+
+export const getUserTasksByCursor = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const { afterId, limit } = taskCursorSchema.parse(req.query);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const rows = await db
+    .select()
+    .from(tasksTable)
+    .where(and(eq(tasksTable.userId, id), gt(tasksTable.id, afterId)))
+    .orderBy(asc(tasksTable.id))
+    .limit(limit + 1);
+
+  const tasks = rows.slice(0, limit);
+  const nextCursor = rows.length > limit ? tasks[tasks.length - 1]!.id : null;
+  res.json({ tasks, nextCursor });
+};
 
 export const createTasksBatch = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
