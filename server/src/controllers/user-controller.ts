@@ -6,7 +6,35 @@ import {
   loginUserSchema,
   userSearchSchema,
   minimumTasksSchema,
+  createUserWithTasksSchema,
 } from "../validators/user-validator.js";
+
+export const createUserWithTasks = async (req: Request, res: Response) => {
+  const { userName, tasks } = createUserWithTasksSchema.parse(req.body);
+  const result = await db.transaction(async (tx) => {
+    const [user] = await tx
+      .insert(userTable)
+      .values({ name: userName })
+      .onConflictDoNothing({ target: userTable.name })
+      .returning();
+
+    if (!user) return null;
+
+    const createdTasks = await tx
+      .insert(tasksTable)
+      .values(tasks.map(({ title }) => ({ title, userId: user.id })))
+      .returning();
+
+    return { user, tasks: createdTasks };
+  });
+
+  if (!result) {
+    res.status(409).json({ message: "User already exists" });
+    return;
+  }
+
+  res.status(201).json(result);
+};
 
 export const getUsersWithMinimumTasks = async (req: Request, res: Response) => {
   const { minTasks } = minimumTasksSchema.parse(req.query);

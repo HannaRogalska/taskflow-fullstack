@@ -22,6 +22,7 @@ import {
 } from "./controllers/task-controller.js";
 import {
   loginUser,
+  createUserWithTasks,
   getUsersWithoutTasks,
   getUsersTaskCounts,
   getUsersWithAllTasksCompleted,
@@ -34,6 +35,7 @@ const PORT = 3000;
 
 app.use(cors());
 app.use(express.json());
+app.post("/api/users/with-tasks", createUserWithTasks);
 app.get("/api/users/search", searchUsers);
 app.get("/api/users/with-minimum-tasks", getUsersWithMinimumTasks);
 app.get("/api/users/without-tasks", getUsersWithoutTasks);

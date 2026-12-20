@@ -1,7 +1,12 @@
 import { z } from "zod";
+import { createTasksBatchSchema } from "./task-validator.js";
 
 export const loginUserSchema = z.object({
   userName: z.string().trim().min(1).max(50),
+});
+
+export const createUserWithTasksSchema = loginUserSchema.extend({
+  tasks: createTasksBatchSchema.shape.tasks,
 });
 
 export const userSearchSchema = z.object({
