@@ -18,6 +18,7 @@ export const paginationSchema = z.object({
 
 export const taskFilterSchema = z.object({
   completed: z.enum(["true", "false"]).optional(),
+  search: z.string().trim().min(1).optional(),
 });
 export const taskSearchSchema = z.object({
   search: z.string().trim().min(1),

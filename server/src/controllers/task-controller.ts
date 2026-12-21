@@ -272,7 +272,8 @@ export const getTaskPagination = async (req: Request, res: Response) => {
 export const getUserTasks = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
 
-  const { completed } = taskFilterSchema.parse(req.query);
+  const { completed, search } = taskFilterSchema.parse(req.query);
+  const escapedSearch = search?.replace(/[\\%_]/g, "\\$&");
   const [user] = await db
     .select({ id: usersTable.id })
     .from(usersTable)
@@ -292,6 +293,9 @@ export const getUserTasks = async (req: Request, res: Response) => {
 
         completed !== undefined
           ? eq(tasksTable.completed, completed === "true")
+          : undefined,
+        escapedSearch !== undefined
+          ? ilike(tasksTable.title, `%${escapedSearch}%`)
           : undefined,
       ),
     )
