@@ -14,6 +14,29 @@ import {
   taskCursorSchema,
 } from "../validators/task-validator.js";
 
+export const getDuplicateTaskTitles = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const titles = await db
+    .select({ title: tasksTable.title, total: count() })
+    .from(tasksTable)
+    .where(eq(tasksTable.userId, id))
+    .groupBy(tasksTable.title)
+    .having(gt(count(), 1))
+    .orderBy(asc(tasksTable.title));
+
+  res.json(titles);
+};
+
 export const getUserTasksByCursor = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
   const { afterId, limit } = taskCursorSchema.parse(req.query);

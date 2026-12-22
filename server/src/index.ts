@@ -7,6 +7,7 @@ import {
   getRecentUserTasks,
   getUserTasksByCursor,
   getUserTaskStats,
+  getDuplicateTaskTitles,
   getTaskById,
   renameTask,
   duplicateTask,
@@ -52,6 +53,7 @@ app.patch("/api/tasks/:id/title", renameTask);
 app.patch("/api/users/:id/tasks/complete", completeUserTasks);
 app.get("/api/users/:id/tasks", getUserTasks);
 app.get("/api/users/:id/tasks/stats", getUserTaskStats);
+app.get("/api/users/:id/tasks/duplicate-titles", getDuplicateTaskTitles);
 app.get("/api/users/:id/tasks/recent", getRecentUserTasks);
 app.get("/api/users/:id/tasks/cursor", getUserTasksByCursor);
 app.post("/api/users/login", loginUser);
