@@ -4,10 +4,28 @@ import { users as userTable, tasks as tasksTable } from "../db/schema.js";
 import { eq, asc, notExists, exists, and, count, ilike, gte } from "drizzle-orm";
 import {
   loginUserSchema,
+  userIdSchema,
   userSearchSchema,
   minimumTasksSchema,
   createUserWithTasksSchema,
 } from "../validators/user-validator.js";
+
+export const renameUser = async (req: Request, res: Response) => {
+  const { id } = userIdSchema.parse(req.params);
+  const { userName } = loginUserSchema.parse(req.body);
+  const [user] = await db
+    .update(userTable)
+    .set({ name: userName })
+    .where(eq(userTable.id, id))
+    .returning();
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  res.json(user);
+};
 
 export const createUserWithTasks = async (req: Request, res: Response) => {
   const { userName, tasks } = createUserWithTasksSchema.parse(req.body);
