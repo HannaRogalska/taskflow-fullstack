@@ -10,6 +10,22 @@ import {
   createUserWithTasksSchema,
 } from "../validators/user-validator.js";
 
+export const getUserById = async (req: Request, res: Response) => {
+  const { id } = userIdSchema.parse(req.params);
+  const [user] = await db
+    .select({ id: userTable.id, name: userTable.name })
+    .from(userTable)
+    .where(eq(userTable.id, id))
+    .limit(1);
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  res.json(user);
+};
+
 export const renameUser = async (req: Request, res: Response) => {
   const { id } = userIdSchema.parse(req.params);
   const { userName } = loginUserSchema.parse(req.body);

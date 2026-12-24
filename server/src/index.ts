@@ -23,6 +23,7 @@ import {
 } from "./controllers/task-controller.js";
 import {
   loginUser,
+  getUserById,
   renameUser,
   createUserWithTasks,
   getUsersWithoutTasks,
@@ -44,6 +45,7 @@ app.get("/api/users/with-minimum-tasks", getUsersWithMinimumTasks);
 app.get("/api/users/without-tasks", getUsersWithoutTasks);
 app.get("/api/users/task-counts", getUsersTaskCounts);
 app.get("/api/users/all-tasks-completed", getUsersWithAllTasksCompleted);
+app.get("/api/users/:id", getUserById);
 
 app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);
