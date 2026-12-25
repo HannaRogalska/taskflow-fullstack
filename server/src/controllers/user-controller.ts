@@ -10,6 +10,17 @@ import {
   createUserWithTasksSchema,
 } from "../validators/user-validator.js";
 
+export const checkUsernameAvailability = async (req: Request, res: Response) => {
+  const { userName } = loginUserSchema.parse(req.query);
+  const [user] = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .where(eq(userTable.name, userName))
+    .limit(1);
+
+  res.json({ available: user === undefined });
+};
+
 export const getUserById = async (req: Request, res: Response) => {
   const { id } = userIdSchema.parse(req.params);
   const [user] = await db
