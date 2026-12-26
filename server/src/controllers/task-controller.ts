@@ -126,8 +126,10 @@ export const getUserTaskStats = async (req: Request, res: Response) => {
 
   const active = counts.find((row) => !row.completed)?.total ?? 0;
   const completed = counts.find((row) => row.completed)?.total ?? 0;
+  const total = active + completed;
+  const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
 
-  res.json({ total: active + completed, active, completed });
+  res.json({ total, active, completed, completionRate });
 };
 
 export const getTaskById = async (req: Request, res: Response) => {
