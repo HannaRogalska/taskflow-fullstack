@@ -24,6 +24,7 @@ import {
 import {
   loginUser,
   getUserById,
+  getUserWithTasks,
   checkUsernameAvailability,
   renameUser,
   createUserWithTasks,
@@ -48,6 +49,7 @@ app.get("/api/users/task-counts", getUsersTaskCounts);
 app.get("/api/users/all-tasks-completed", getUsersWithAllTasksCompleted);
 app.get("/api/users/name-availability", checkUsernameAvailability);
 app.get("/api/users/:id", getUserById);
+app.get("/api/users/:id/with-tasks", getUserWithTasks);
 
 app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);

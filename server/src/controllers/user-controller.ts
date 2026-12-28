@@ -10,6 +10,25 @@ import {
   createUserWithTasksSchema,
 } from "../validators/user-validator.js";
 
+export const getUserWithTasks = async (req: Request, res: Response) => {
+  const { id } = userIdSchema.parse(req.params);
+  const user = await db.query.users.findFirst({
+    where: eq(userTable.id, id),
+    with: {
+      userTasks: {
+        orderBy: asc(tasksTable.id),
+      },
+    },
+  });
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  res.json(user);
+};
+
 export const checkUsernameAvailability = async (req: Request, res: Response) => {
   const { userName } = loginUserSchema.parse(req.query);
   const [user] = await db
