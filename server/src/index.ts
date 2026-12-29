@@ -9,6 +9,7 @@ import {
   getUserTaskStats,
   getDuplicateTaskTitles,
   getTaskById,
+  getTaskWithUser,
   renameTask,
   duplicateTask,
   deleteTask,
@@ -53,6 +54,7 @@ app.get("/api/users/:id/with-tasks", getUserWithTasks);
 
 app.delete("/api/tasks/:id", deleteTask);
 app.get("/api/tasks/:id", getTaskById);
+app.get("/api/tasks/:id/with-user", getTaskWithUser);
 app.post("/api/users/:id/tasks/", createTask);
 app.post("/api/users/:id/tasks/batch", createTasksBatch);
 app.post("/api/tasks/:id/duplicate", duplicateTask);

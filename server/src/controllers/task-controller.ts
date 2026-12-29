@@ -14,6 +14,25 @@ import {
   taskCursorSchema,
 } from "../validators/task-validator.js";
 
+export const getTaskWithUser = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const task = await db.query.tasks.findFirst({
+    where: eq(tasksTable.id, id),
+    with: {
+      user: {
+        columns: { id: true, name: true },
+      },
+    },
+  });
+
+  if (!task) {
+    res.status(404).json({ message: "Task not found" });
+    return;
+  }
+
+  res.json(task);
+};
+
 export const getDuplicateTaskTitles = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
   const [user] = await db
