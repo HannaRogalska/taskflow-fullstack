@@ -4,6 +4,7 @@ import { tasks as tasksTable, users as usersTable } from "../db/schema.js";
 import { eq, asc, desc, and, ilike, count, gt, inArray } from "drizzle-orm";
 import {
   taskIdSchema,
+  taskLookupSchema,
   createTaskSchema,
   createTasksBatchSchema,
   updateTaskSchema,
@@ -13,6 +14,28 @@ import {
   recentTasksSchema,
   taskCursorSchema,
 } from "../validators/task-validator.js";
+
+export const lookupUserTasks = async (req: Request, res: Response) => {
+  const { id } = taskIdSchema.parse(req.params);
+  const { taskIds } = taskLookupSchema.parse(req.body);
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+
+  const tasks = await db
+    .select()
+    .from(tasksTable)
+    .where(and(eq(tasksTable.userId, id), inArray(tasksTable.id, taskIds)))
+    .orderBy(asc(tasksTable.id));
+
+  res.json(tasks);
+};
 
 export const getTaskWithUser = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
