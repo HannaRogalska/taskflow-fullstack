@@ -5,6 +5,7 @@ import { errorHandler } from "./middleware/error-handler.js";
 import {
   getUserTasks,
   lookupUserTasks,
+  updateTasksBatch,
   getRecentUserTasks,
   getUserTasksByCursor,
   getUserTaskStats,
@@ -59,6 +60,7 @@ app.get("/api/tasks/:id/with-user", getTaskWithUser);
 app.post("/api/users/:id/tasks/", createTask);
 app.post("/api/users/:id/tasks/batch", createTasksBatch);
 app.post("/api/users/:id/tasks/lookup", lookupUserTasks);
+app.patch("/api/users/:id/tasks/batch", updateTasksBatch);
 app.post("/api/tasks/:id/duplicate", duplicateTask);
 app.patch("/api/tasks/:id", updateTask);
 app.patch("/api/tasks/:id/title", renameTask);

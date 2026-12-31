@@ -7,6 +7,10 @@ export const taskLookupSchema = z.object({
   taskIds: z.array(z.number().int().positive().max(2147483647)).min(1).max(50),
 });
 
+export const updateTasksBatchSchema = taskLookupSchema.extend({
+  completed: z.boolean(),
+});
+
 export const createTaskSchema = z.object({
   title: z.string().trim().min(3),
 });
