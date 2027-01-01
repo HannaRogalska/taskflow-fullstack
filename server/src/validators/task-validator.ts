@@ -28,6 +28,7 @@ export const taskFilterSchema = z.object({
   completed: z.enum(["true", "false"]).optional(),
   search: z.string().trim().min(1).optional(),
   sort: z.enum(["id", "title"]).default("id"),
+  order: z.enum(["asc", "desc"]).default("asc"),
 });
 export const taskSearchSchema = z.object({
   search: z.string().trim().min(1),

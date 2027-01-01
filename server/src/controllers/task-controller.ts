@@ -362,7 +362,8 @@ export const getTaskPagination = async (req: Request, res: Response) => {
 export const getUserTasks = async (req: Request, res: Response) => {
   const { id } = taskIdSchema.parse(req.params);
 
-  const { completed, search, sort } = taskFilterSchema.parse(req.query);
+  const { completed, search, sort, order } = taskFilterSchema.parse(req.query);
+  const direction = order === "desc" ? desc : asc;
   const escapedSearch = search?.replace(/[\\%_]/g, "\\$&");
   const [user] = await db
     .select({ id: usersTable.id })
@@ -390,8 +391,8 @@ export const getUserTasks = async (req: Request, res: Response) => {
       ),
     )
     .orderBy(
-      ...(sort === "title" ? [asc(tasksTable.title)] : []),
-      asc(tasksTable.id),
+      ...(sort === "title" ? [direction(tasksTable.title)] : []),
+      direction(tasksTable.id),
     );
   res.json(result);
 };
